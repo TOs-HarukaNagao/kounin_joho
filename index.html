@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>高認・情報 ゼロから合格</title>
+<style>
+  :root{
+    --bg:#FAF7F2; --ink:#2A2A2E; --muted:#6B6B73; --card:#FFFFFF;
+    --line:#ECE6DC; --green:#3FA66A; --green-d:#2F8A55; --amber:#E0A33E;
+    --rose:#D2603A; --rose-bg:#FBEDE8; --green-bg:#EAF5EE; --soft:#F4F1EA;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green-d);font-weight:700}
+  h1{font-size:24px;line-height:1.35;margin:6px 0 4px;font-weight:800}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .mt{margin-top:14px}
+
+  /* meter */
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline}
+  .meter-cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .score{font-size:46px;line-height:1;font-weight:400}
+  .bar{position:relative;height:16px;border-radius:999px;background:#EFE9DF;overflow:hidden;margin-top:8px}
+  .fill{height:100%;border-radius:999px;transition:width .7s ease}
+  .tick{position:absolute;top:0;bottom:0;width:2px}
+  .ticklabels{position:relative;height:16px;font-size:10px;color:var(--muted);margin-top:2px}
+  .ticklabels span{position:absolute;transform:translateX(-50%)}
+  .meter-msg{margin:12px 0 0;font-size:13px}
+
+  /* area buttons */
+  .area{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;color:inherit;font:inherit}
+  .area:active{transform:scale(.995)}
+  .num{font-family:Georgia,serif;font-size:24px;color:#D8D0C2;width:26px;flex:0 0 auto;padding-top:2px}
+  .area h2{font-size:16px;margin:2px 0 2px;font-weight:800;line-height:1.35}
+  .area .blurb{font-size:13.5px;color:var(--muted);margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:2px}
+  .tag{font-size:11px;color:#9a9285}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid}
+  .p-main{background:var(--green-bg);color:var(--green-d);border-color:#CFE7D8}
+  .p-data{background:#FBF1DC;color:#8a6414;border-color:#EFDCAE}
+  .p-light{background:#EEE9E1;color:#7a7367;border-color:#DDD5C8}
+  .progress-line{font-size:12px;color:var(--green-d);margin:6px 0 0}
+  .chev{color:#D8D0C2;align-self:center;font-size:20px}
+
+  .note{font-size:12px;color:#9a9285;margin-top:18px;line-height:1.6}
+
+  /* generic buttons */
+  .btn{border:none;border-radius:11px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-soft{background:#EEE9E1;color:#6b6359}
+  .back{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:0;margin-bottom:14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* action cards */
+  .action{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:18px;padding:16px;color:inherit;font:inherit;cursor:pointer}
+  .accent{width:6px;height:40px;border-radius:999px;flex:0 0 auto}
+  .action h3{margin:0;font-size:15px;font-weight:800}
+  .action p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+
+  /* quiz */
+  .qcount{font-size:12px;color:#9a9285;margin:0 0 6px}
+  .qtext{font-weight:600;margin:0 0 14px;white-space:pre-wrap}
+  .choice{display:block;width:100%;text-align:left;border:1px solid #E4DED3;background:#fff;border-radius:13px;
+    padding:12px 13px;font:inherit;font-size:15px;margin-bottom:9px;cursor:pointer;transition:.15s}
+  .choice .lab{font-weight:800;color:#b8b0a2;margin-right:8px}
+  .choice.correct{border-color:#8FCBA7;background:var(--green-bg)}
+  .choice.wrong{border-color:#E7B6A4;background:var(--rose-bg)}
+  .choice.dim{opacity:.6}
+  .feedback{background:var(--soft);border-radius:13px;padding:13px;margin-top:6px;font-size:14px}
+  .fb-head{font-weight:800;margin:0 0 4px}
+  .mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:#efe9df;border-radius:6px;padding:1px 5px;font-size:13px}
+
+  /* result */
+  .result{text-align:center;padding:26px 18px}
+  .result .big{font-size:46px;font-weight:400}
+  .result .big small{font-size:22px;color:#b8b0a2}
+  pre.code{background:#2A2A2E;color:#f3efe6;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6}
+  .preblk{background:#F4F1EA;border:1px solid #E6DFD2;border-radius:10px;padding:11px 12px;overflow-x:auto;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre;margin:0 0 12px}
+  .badge-hard{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#1F3A5F;color:#fff;margin-left:6px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ====== 問題・解説データ（情報Ⅰ 基礎レベル / 高認・受かればいい方針）======
+const AREAS = [
+  {
+    id:"net", daimon:"大問1", title:"インターネットと情報の基礎", points:20,
+    priority:"主戦場", pclass:"p-main",
+    blurb:"用語と仕組みの暗記が中心。いちばん取りやすい入口。",
+    lesson:[
+      "ここで点を取るコツ：細かい計算より、用語の意味をひとことで言えるようにする。暗記で取れる範囲です。",
+      "① 情報の特性：情報はコピーしても減らず（複製性）、すぐ広まり（伝播性）、消しても残る（残存性）。だからネットの発信は慎重に、が試験の定番。",
+      "② デジタルの単位：8ビット＝1バイト。コンピュータは0と1だけで表す（2進数）。例：2進数の 1010 は 10進数の 10。文字や画像も、すべて数字に置きかえて保存している、と覚える。",
+      "③ ネットの住所：インターネット上の機器には IPアドレス という住所がついている。データは小さな かたまり（パケット）に分けて運ばれる。圧縮には、元に戻せる可逆圧縮と、戻せない非可逆圧縮（写真や音楽でよく使う）がある。"
+    ],
+    extra:{
+      title:"2進数のしくみ（受かるのに必須ではない・余裕があれば）",
+      html:`
+      <p style="margin:0 0 8px">2進数は <b>0と1だけ</b> で数を表します。コツは「桁ごとに重みがある」こと。重みは <b>右から 1, 2, 4, 8, 16…</b> と倍々に増えていきます。</p>
+      <p style="margin:0 0 10px"><b>1が立っている桁の重みだけ足す</b>と、ふつうの数（10進数）になります。例として 1010 を見てみましょう。</p>
+      <div style="display:flex;gap:6px;justify-content:center;text-align:center;margin:4px 0 8px">
+        <div style="min-width:38px"><div style="font-size:11px;color:#9a9285">重み</div><div style="color:#9a9285">8</div></div>
+        <div style="min-width:38px"><div style="font-size:11px;color:#9a9285">重み</div><div style="color:#9a9285">4</div></div>
+        <div style="min-width:38px"><div style="font-size:11px;color:#9a9285">重み</div><div style="color:#9a9285">2</div></div>
+        <div style="min-width:38px"><div style="font-size:11px;color:#9a9285">重み</div><div style="color:#9a9285">1</div></div>
+      </div>
+      <div style="display:flex;gap:6px;justify-content:center;text-align:center;margin:0 0 8px">
+        <div style="min-width:38px"><div style="font-weight:800;font-size:20px;color:#2F8A55">1</div></div>
+        <div style="min-width:38px"><div style="font-weight:800;font-size:20px;color:#c8c0b2">0</div></div>
+        <div style="min-width:38px"><div style="font-weight:800;font-size:20px;color:#2F8A55">1</div></div>
+        <div style="min-width:38px"><div style="font-weight:800;font-size:20px;color:#c8c0b2">0</div></div>
+      </div>
+      <p style="text-align:center;font-weight:800;margin:0 0 10px;color:#2F8A55">1が立つのは 8 と 2 の桁 → 8＋2＝<span style="font-size:18px">10</span></p>
+      <p style="margin:0 0 4px"><b>もう1問だけ練習：</b> 1101 は？</p>
+      <p style="margin:0">重みは 8・4・2・1。1が立つのは 8・4・1 の桁。だから 8＋4＋1＝<b>13</b>。これだけ分かれば本番の2進数は十分です。</p>`
+    },
+    q:[
+      {q:"情報の「複製性」を正しく説明しているのはどれか。",c:["コピーすると元が消える","何度コピーしても内容が減らない","時間がたつと自然に消える","一度しか送れない"],a:1,e:"情報は物と違い、コピーしても元は減りません。これが複製性です。"},
+      {q:"8ビットは何バイトか。",c:["1バイト","8バイト","16バイト","64バイト"],a:0,e:"8ビット＝1バイト。基本の単位として覚えましょう。"},
+      {q:"2進数の「1010」を10進数で表すといくつか。",c:["5","8","10","12"],a:2,e:"右から桁の重みは 1・2・4・8。1が立つのは8と2の桁なので 8＋2＝10。"},
+      {q:"インターネット上で機器を区別するための「住所」にあたるものはどれか。",c:["パスワード","IPアドレス","ファイル名","パケット"],a:1,e:"IPアドレスがネット上の住所の役割をします。"},
+      {q:"写真や音楽でよく使われ、元のデータに完全には戻せない圧縮はどれか。",c:["可逆圧縮","非可逆圧縮","暗号化","バックアップ"],a:1,e:"非可逆圧縮は容量を大きく減らせる代わりに、完全には元へ戻せません。"},
+      {q:"情報の「伝播性」が表すものとして最も近いのはどれか。",c:["情報はすぐに広く伝わる","情報は重い","情報は色がついている","情報は有料である"],a:0,e:"伝播性＝広まりやすさ。SNSの拡散などが例です。"},
+      {q:"コンピュータが内部で情報を表すのに使う数の表し方はどれか。",c:["10進数","2進数","ローマ数字","漢数字"],a:1,e:"コンピュータは0と1の2進数で情報を扱います。"},
+      {q:"一度ネットで発信した情報が完全には消せずに残ってしまう特性を何というか。",c:["複製性","残存性","伝播性","一時性"],a:1,e:"消したつもりでも残る性質を残存性といいます。発信は慎重に。"},
+      {q:"Webページを見るために使うソフトを何というか。",c:["プリンタ","コンパイラ","ブラウザ","ウイルス"],a:2,e:"Webページを表示するソフトをブラウザといいます。"},
+      {q:"Webページの場所を示す、住所のような文字列を何というか。",c:["URL","CPU","PDF","JPEG"],a:0,e:"URLがWebページの場所（住所）を表します。"},
+      {q:"圧縮したあと、元のデータに完全に戻せる圧縮を何というか。",c:["非可逆圧縮","暗号化","標本化","可逆圧縮"],a:3,e:"元に戻せるのが可逆圧縮、戻せないのが非可逆圧縮です。"},
+      {q:"コンピュータが扱う情報の最小単位で、0か1のどちらかを表すものはどれか。",c:["バイト","ビット","メガ","ピクセル"],a:1,e:"0か1の最小単位がビット。8ビットで1バイトです。"},
+      {q:"デジタル画像を構成している小さな点のことを何というか。",c:["タグ","プロトコル","画素（ピクセル）","バイト"],a:2,e:"画像を構成する最小の点が画素（ピクセル）です。"},
+      {q:"10進数の「5」を2進数で表すとどれか。",c:["101","110","011","100"],a:0,e:"5＝4＋1。重み4と1の桁に1が立つので 101。"}
+    ],
+    hard:[
+      {q:"ゆいさんは、横1000画素・縦500画素で、1画素あたり3バイトで記録される画像を作った。この画像のデータ量はおよそどれか。",c:["約1,500バイト","約15万バイト","約150万バイト","約1,500万バイト"],a:2,e:"画素数は1000×500＝50万画素。1画素3バイトなので 50万×3＝150万バイト。"},
+      {q:"音などのアナログ情報をデジタルに変換する手順として正しい順序はどれか。",c:["符号化 → 量子化 → 標本化","標本化 → 量子化 → 符号化","量子化 → 標本化 → 符号化","標本化 → 符号化 → 量子化"],a:1,e:"一定間隔で区切る（標本化）→ 段階の値に丸める（量子化）→ 0と1で表す（符号化）の順です。"},
+      {q:"10進数の「13」を2進数で表すとどれか。",c:["1011","1101","1110","1001"],a:1,e:"13＝8＋4＋1。8・4・1の桁に1が立つので 1101。"},
+      {q:"会話を読んで答えなさい。\nれん「違うメーカーの機器同士でもネットで通信できるのはなぜ？」\n先生「みんなが共通の【　】という約束ごとに従っているからだよ。」\n【　】に入る語はどれか。",c:["プロトコル","パスワード","ブラウザ","ピクセル"],a:0,e:"通信の共通ルール（約束ごと）をプロトコルといいます。"},
+      {q:"次のうち、最もデータ量が大きいのはどれか。",c:["8ビット","1キロバイト","1メガバイト","1ギガバイト"],a:3,e:"ビット < バイト（＝8ビット）< キロ < メガ < ギガ の順に大きくなります。"}
+    ],
+  },
+  {
+    id:"moral", daimon:"大問2", title:"情報モラルと法（著作権・肖像権）", points:20,
+    priority:"主戦場", pclass:"p-main",
+    blurb:"常識＋ルールの暗記。会話文を読んで答える形式が多い。",
+    lesson:[
+      "ここで点を取るコツ：「勝手に使わない・出典を書く・人に配慮する」が全部の土台。常識で半分は解けます。",
+      "① 著作権：文章・絵・音楽・写真などを作った人の権利。登録しなくても、作った瞬間に自動で発生する。他人の作品を勝手にコピー・公開しない。",
+      "② 引用のルール：人の文章を使うときは、自分の文が主役で引用は短く、どこから取ったか出典を書く。これを守れば引用は認められる。",
+      "③ 人にかかわる権利：顔を勝手に撮影・公開されない肖像権、名前・住所などの個人情報の保護。SNSでは他人が写った写真の無断投稿に注意。意見を述べるときは、根拠を示し、相手に配慮した表現にするのが原則。"
+    ],
+    q:[
+      {q:"著作権について正しいのはどれか。",c:["役所に登録しないと発生しない","作品を作った時点で自動的に発生する","お金を払えば誰でも自由に使える","10年たつと誰の作品でも自由になる"],a:1,e:"著作権は創作した時点で自動的に発生し、登録は不要です。"},
+      {q:"他人の文章を引用するときに必要なことはどれか。",c:["出典（どこから取ったか）を示す","引用部分を自分の文より長くする","作者に毎回お金を払う","引用とわからないように混ぜる"],a:0,e:"出典の明示と、自分の文が主・引用が従、が引用の基本ルールです。"},
+      {q:"友だちの顔がはっきり写った写真を、本人に断らずSNSに投稿した。主に問題となる権利はどれか。",c:["著作権","肖像権","商標権","選挙権"],a:1,e:"勝手に撮られたり公開されない権利が肖像権です。"},
+      {q:"「個人情報」にあたるものとして最も適切なのはどれか。",c:["天気予報","氏名や住所","昨日のニュース","公式の営業時間"],a:1,e:"特定の個人を識別できる氏名・住所などが個人情報です。"},
+      {q:"パスワードの扱いとして適切なのはどれか。",c:["他人と共有して使い回す","誕生日など推測しやすいものにする","他人に教えず、長く複雑にする","紙に書いて画面に貼る"],a:2,e:"推測されにくく、他人に教えないのが基本です。"},
+      {q:"銀行などを装ってメールで偽サイトに誘導し、情報を盗む手口を何というか。",c:["フィッシング","バックアップ","プログラミング","アップデート"],a:0,e:"フィッシング詐欺です。リンクを安易に開かないことが大切。"},
+      {q:"SNSで意見を述べるときの原則として適切なのはどれか。",c:["根拠を示し相手に配慮して書く","断定的に決めつけて書く","個人を特定して攻撃する","事実か確かめず拡散する"],a:0,e:"根拠と配慮が、発信するときの基本原則です。"},
+      {q:"次のうち、著作権で保護されるものとして最も適切なのはどれか。",c:["郵便番号","今日の日付","自分で書いた物語","元素記号"],a:2,e:"創作した文章や作品が著作権で保護されます。単なる事実や記号そのものは対象外です。"},
+      {q:"コンピュータウイルスの被害を防ぐ対策として適切なのはどれか。",c:["知らない添付ファイルをすぐ開く","セキュリティ対策ソフトを入れ、最新の状態に保つ","パスワードを公開する","更新を止める"],a:1,e:"対策ソフトを入れて最新に保ち、怪しい添付は開かないのが基本です。"},
+      {q:"アカウントの安全性を高める方法として適切なのはどれか。",c:["誕生日をパスワードにする","全サービスで同じパスワードにする","パスワードをメモして貼る","パスワードに加えて二段階認証を使う"],a:3,e:"二段階認証を加えると安全性が上がります。"},
+      {q:"知らないサイトで会員登録をすすめられた。個人情報の扱いとして適切なのはどれか。",c:["安全か確認できないなら安易に入力しない","住所も電話番号もすぐ入力する","友だちの情報も登録する","パスワードを使い回す"],a:0,e:"信頼できるか不明なサイトに個人情報を安易に入力しないのが基本です。"},
+      {q:"インターネット上の情報の扱い方として適切なのはどれか。",c:["最初に見た情報をそのまま信じる","拡散数が多ければ正しいと考える","出典や複数の情報源を確かめる","古い情報ほど正しいと考える"],a:2,e:"出典を確認し、複数の情報源で確かめるのが基本です。"},
+      {q:"SNSへの投稿について、正しい考え方はどれか。",c:["一度投稿しても完全に消せるので気にしない","公開範囲によっては多くの人に見られる前提で慎重にする","友だちにしか絶対に見られない","個人情報を載せても問題ない"],a:1,e:"投稿は広く見られうるもの。残ることもあるため慎重にしましょう。"},
+      {q:"個人が特定される危険を減らすため、SNSで避けた方がよいのはどれか。",c:["好きな本のタイトル","応援しているスポーツ","好きな食べ物","自宅や学校が特定できる写真・情報"],a:3,e:"自宅・学校が分かる情報は特定につながるため注意が必要です。"}
+    ],
+    hard:[
+      {q:"会話を読んで答えなさい。\nあおい「文化祭でクラスのみんなが写った写真、学校の公式サイトに載せたいな。」\nさき「撮った写真でも、写っている人みんなに【　】方がいいよね。」\n【　】に入る対応として最も適切なのはどれか。",c:["著作権を登録する","掲載してよいか同意を得る","料金を支払う","引用元を表示する"],a:1,e:"写っている人には肖像権があります。公開前に本人の同意を得るのが適切です。"},
+      {q:"レポートに新聞記事の一部を使いたい。引用として適切な扱いはどれか。",c:["記事を全文、自分の意見なしで載せる","引用部分を自分の文章より長くする","引用とわかるように区別し、出典を示す","出典を書けば自由に書き換えてよい"],a:2,e:"引用は本文と区別し出典を示すのが原則。自分の文章が主、引用は従です。"},
+      {q:"会話を読んで答えなさい。\nともき「友だちの本名と通っている学校名、面白半分でSNSに書いてもいいかな？」\nゆい「それは【　】よ。」\n【　】に入る助言として最も適切なのはどれか。",c:["本人の許可なく書くべきではない","フォロワーが少なければ問題ない","すぐ消せば書いてよい","あだ名にすれば学校名は書いてよい"],a:0,e:"他人の個人情報を本人の許可なく公開してはいけません。"},
+      {q:"話し合いで、自分と反対の意見に対して発言するとき、最も適切なのはどれか。",c:["相手を否定して黙らせる","根拠を示し、相手に配慮して述べる","多数派に合わせて何も言わない","感情的に言い返す"],a:1,e:"根拠を示し、相手に配慮した表現で述べるのが原則です。"},
+      {q:"インターネットで見つけた他人のイラストを、自分のブログに使いたい。最も適切な行動はどれか。",c:["見つけたものは自由に使ってよい","作者の利用条件を確認し、許可や条件に従う","少し加工すれば許可は不要","リンクを貼れば無断転載してよい"],a:1,e:"他人の著作物は、利用条件（許可・ライセンス）を確認して従う必要があります。"}
+    ]
+  },
+  {
+    id:"web", daimon:"大問3", title:"Webページとデジタル表現（HTML）", points:20,
+    priority:"主戦場", pclass:"p-main",
+    blurb:"具体物なので入りやすい。HTMLの基本タグなど。",
+    lesson:[
+      "ここで点を取るコツ：HTMLは「タグの名前と役割」を数個だけ覚えれば解ける。見ためのルールは常識でOK。",
+      "① タグの形：HTMLは <  > で囲んだ「タグ」で印をつける。多くは <p>本文</p> のように、始まりと終わり（/つき）ではさむ。",
+      "② よく出るタグ：<h1>大きな見出し</h1>、<p>段落</p>、<a>リンク</a>、<img>画像、<ul><li>箇条書き。役割をセットで覚える。",
+      "③ 見やすさの工夫：文字と背景の色の差（コントラスト）を大きくする、画像には説明（代替テキスト＝alt）をつける、誰でも使いやすくするユニバーサルデザイン。ポスターは情報を詰め込みすぎないのが基本。"
+    ],
+    q:[
+      {q:"HTMLで「段落」を表すタグはどれか。",c:["<h1>","<p>","<a>","<img>"],a:1,e:"<p> が段落（paragraph）です。"},
+      {q:"HTMLで他のページへの「リンク」を作るタグはどれか。",c:["<a>","<ul>","<h1>","<p>"],a:0,e:"<a> がリンク（アンカー）を作ります。"},
+      {q:"最も大きな「見出し」を表すタグはどれか。",c:["<p>","<li>","<h1>","<img>"],a:2,e:"<h1> が最上位の見出しです。"},
+      {q:"画像に付ける、内容を説明する文字（読み上げや表示できないときに役立つ）を何というか。",c:["代替テキスト（alt）","パスワード","タイトルバー","フッター"],a:0,e:"alt（代替テキスト）です。アクセシビリティの基本。"},
+      {q:"見やすいWebページやポスターのためのColorの工夫として適切なのはどれか。",c:["文字と背景の色の差を大きくする","似た色どうしを重ねる","できるだけ多くの色を使う","小さい文字を詰め込む"],a:0,e:"コントラストを高くすると読みやすくなります。"},
+      {q:"「ユニバーサルデザイン」の考え方に最も近いのはどれか。",c:["一部の専門家だけが使える","年齢や障害に関わらず多くの人が使いやすい","とにかく派手にする","価格を高くする"],a:1,e:"できるだけ多くの人が使いやすいように設計する考え方です。"},
+      {q:"HTMLの多くのタグの基本的な書き方として正しいのはどれか。",c:["始まりのタグと終わりのタグではさむ","必ず1文字で書く","日本語では使えない","色を指定しないと動かない"],a:0,e:"<p>〜</p> のように、開始と終了ではさむのが基本形です。"},
+      {q:"HTMLで画像を表示するときに使うタグはどれか。",c:["<p>","<img>","<a>","<h1>"],a:1,e:"画像は<img>タグで表示します。"},
+      {q:"Webページを作るために使われる言語はどれか。",c:["JPEG","URL","HTML","CPU"],a:2,e:"Webページの構造はHTMLで記述します。"},
+      {q:"箇条書き（リスト）を作るときに使うタグの組み合わせはどれか。",c:["<ul>と<li>","<h1>と<p>","<a>と<img>","<br>だけ"],a:0,e:"<ul>でリスト全体、<li>で各項目を表します。"},
+      {q:"<a>タグでリンク先（飛び先）を指定するために使うものはどれか。",c:["alt","src","color","href"],a:3,e:"リンク先は href で指定します（例：<a href=\"...\">）。"},
+      {q:"<h1>の次に大きい見出しを表すタグはどれか。",c:["<p>","<h2>","<li>","<img>"],a:1,e:"見出しは<h1>が最大で、<h2>,<h3>…と小さくなります。"},
+      {q:"光の三原色（画面で色を作るもとの色）はどれか。",c:["赤・青・黄","赤・緑・青","白・黒・灰","水・油・空気"],a:1,e:"光の三原色は赤(R)・緑(G)・青(B)。組み合わせて多くの色を作ります。"},
+      {q:"次のうち、画像のファイル形式はどれか。",c:["MP3","CSV","JPEG","TXT"],a:2,e:"JPEGは画像形式。MP3は音声、CSV/TXTは文字データです。"}
+    ],
+    hard:[
+      {q:"次のHTMLを表示したときの説明として正しいのはどれか。",pre:"<h1>料理クラブ</h1>\n<p>今月の<a href=\"menu.html\">メニュー</a>を見てね</p>",c:["「料理クラブ」が大きな見出しになり、「メニュー」がリンクになる","全体が表になる","画像が1枚だけ表示される","文字がすべてリンクになる"],a:0,e:"<h1>は大見出し、<a href>はリンク。見出しと、本文中のリンクが表示されます。"},
+      {q:"「ここをクリック」という文字を、別ページへのリンクにしたい。【　】に入れるタグはどれか。\n　【　】ここをクリック【　】",c:["<p> 〜 </p>","<a href=\"...\"> 〜 </a>","<h1> 〜 </h1>","<img>"],a:1,e:"リンクは <a href=\"リンク先\">文字</a> で作ります。"},
+      {q:"次のHTMLで、箇条書きとして表示される項目はいくつか。",pre:"<ul>\n　<li>りんご</li>\n　<li>みかん</li>\n　<li>ぶどう</li>\n</ul>",c:["1つ","2つ","3つ","表示されない"],a:2,e:"<li>が3つあるので項目は3つ。<ul>は箇条書き全体を表します。"},
+      {q:"多くの人にとって読みやすいポスターにしたい。最も適切な工夫はどれか。",c:["背景と文字を似た色にする","小さな文字で情報を詰め込む","文字と背景のコントラストを高くし、要点を絞る","装飾を最優先する"],a:2,e:"コントラストを高く、情報を詰め込みすぎないのが読みやすさの基本です。"},
+      {q:"画像が表示されない環境や、読み上げ機能でも内容が伝わるようにしたい。適切な対応はどれか。",c:["画像にalt（代替テキスト）で説明をつける","画像を大きくする","画像の数を増やす","文字を赤くする"],a:0,e:"alt（代替テキスト）で画像の内容を文字でも伝えられます。"}
+    ]
+  },
+  {
+    id:"data", daimon:"大問5", title:"データの活用（グラフ・分析）", points:20,
+    priority:"読み取りで稼ぐ", pclass:"p-data",
+    blurb:"グラフの読み取りは国語的にも取れる。数問ねらう。",
+    lesson:[
+      "ここで点を取るコツ：計算より「言葉の意味」と「グラフの読み取り」。落ち着いて図を見れば取れます。",
+      "① 代表値：平均値（合計÷個数）、中央値（小さい順に並べた真ん中）、最頻値（いちばん多い値）。極端な値があると中央値の方が実感に近いことが多い。",
+      "② グラフの使い分け：時間の変化は折れ線、項目の比較は棒、割合は円や帯、ちらばりはヒストグラム、2つの関係は散布図。",
+      "③ いちばん狙われる注意点：相関（一緒に動く）と因果（原因と結果）は別物。『関係がありそう』＝『原因』ではない、という判断が頻出。質的データ（種類）と量的データ（数値）の区別も押さえる。"
+    ],
+    q:[
+      {q:"データを小さい順に並べたときの「真ん中の値」を何というか。",c:["平均値","中央値","最頻値","合計"],a:1,e:"中央値（メジアン）です。"},
+      {q:"いちばん多く現れる値を何というか。",c:["平均値","中央値","最頻値","範囲"],a:2,e:"最頻値（モード）です。"},
+      {q:"時間の経過による変化を表すのに最も適したグラフはどれか。",c:["折れ線グラフ","円グラフ","散布図","表"],a:0,e:"時系列の変化は折れ線グラフが適しています。"},
+      {q:"全体に占める割合を表すのに適したグラフはどれか。",c:["折れ線グラフ","円グラフ","ヒストグラム","散布図"],a:1,e:"割合は円グラフや帯グラフが向いています。"},
+      {q:"2つの量の関係（一方が増えると他方は？）を見るのに適したグラフはどれか。",c:["円グラフ","散布図","棒グラフ","帯グラフ"],a:1,e:"2変数の関係は散布図で見ます。"},
+      {q:"「アイスの売上と水難事故が同じ時期に増える」。この説明として最も適切なのはどれか。",c:["アイスが事故の原因である","事故がアイスの原因である","どちらも気温という共通の要因の影響と考えられる","まったく無関係である"],a:2,e:"相関があっても因果とは限りません。気温という共通要因が考えられます。"},
+      {q:"5人のテスト点 40,50,60,70,80 の平均値はいくつか。",c:["50","60","70","300"],a:1,e:"合計300÷5＝60。中央値もこの場合は60です。"},
+      {q:"「平均値」の求め方として正しいのはどれか。",c:["真ん中の値を選ぶ","いちばん多い値を選ぶ","合計を個数で割る","最大から最小を引く"],a:2,e:"平均値＝合計÷個数です。"},
+      {q:"項目ごとの大きさを比べるのに適したグラフはどれか。",c:["棒グラフ","折れ線グラフ","円グラフ","散布図"],a:0,e:"項目の大小の比較は棒グラフが向いています。"},
+      {q:"データのばらつき（分布）を見るのに適したグラフはどれか。",c:["円グラフ","折れ線グラフ","表","ヒストグラム"],a:3,e:"分布・ばらつきはヒストグラムで見ます。"},
+      {q:"血液型や好きな色のように「種類」を表すデータを何というか。",c:["量的データ","質的データ","平均値","中央値"],a:1,e:"種類を表すのが質的データ、数値で測れるのが量的データです。"},
+      {q:"データの最大値から最小値を引いた、ばらつきを表す値を何というか。",c:["平均値","中央値","範囲","最頻値"],a:2,e:"最大値−最小値＝範囲（レンジ）です。"},
+      {q:"データ 3, 5, 9 の中央値はいくつか。",c:["5","3","9","17"],a:0,e:"小さい順に並べた真ん中の値。3,5,9 の真ん中は5です。"},
+      {q:"たくさんの数値の傾向をひと目でつかむのに適しているのはどれか。",c:["数値のまま並べる","暗記する","消してしまう","グラフにする"],a:3,e:"傾向を直感的につかむにはグラフが有効です。"}
+    ],
+    hard:[
+      {q:"次の表から読み取れることとして最も適切なのはどれか。",pre:"都市  最高気温(℃)  アイス売上(個)\n A      24            120\n B      28            180\n C      31            240\n D      33            300",c:["気温が高い都市ほどアイスの売上が多い傾向がある","アイスを売ると気温が上がる","気温と売上は無関係である","気温が下がると売上が増える"],a:0,e:"気温が高い都市ほど売上が多い＝正の相関。ただし『アイスが気温を上げる』という因果ではありません。"},
+      {q:"商品の売上が「月ごとにどう移り変わったか」を示したい。最も適したグラフはどれか。",c:["円グラフ","折れ線グラフ","散布図","表だけにする"],a:1,e:"時間の変化は折れ線グラフが適しています。"},
+      {q:"ある班6人の所持金（円）は 100, 150, 150, 200, 250, 3000 だった。この班の「ふつうの感覚」に最も近い代表値はどれか。",c:["平均値（約642円）","中央値（175円）","最大値（3000円）","合計（3850円）"],a:1,e:"3000円という極端な値があるため平均は実感とずれます。外れ値に強い中央値が代表に適します。"},
+      {q:"ある棒グラフは、縦軸が0ではなく80から始まっていた。読み取るときに注意すべきことはどれか。",c:["わずかな差が実際より大きく見えることがある","棒の色が変わって見える","数値が自動で2倍になる","棒は必ず正しい長さになる"],a:0,e:"軸が0から始まらないと、小さな差が大きく見えることがあります。読み取りの定番の注意点です。"},
+      {q:"次のうち「量的データ」にあたるのはどれか。",c:["好きな色","血液型","身長（cm）","出身県"],a:2,e:"数値で測れるものが量的データ。身長(cm)が該当します。色・血液型・県は種類を表す質的データです。"}
+    ]
+  },
+  {
+    id:"prog", daimon:"大問4", title:"プログラミング（基礎だけ）", points:20,
+    priority:"軽めでOK", pclass:"p-light",
+    blurb:"深追いしない。基本概念だけ触れて、あとは割り切り。",
+    lesson:[
+      "ここで点を取るコツ：複雑なプログラムは捨ててOK。『順次・分岐・繰り返し』の3つの考え方と、簡単な読み取りだけで十分。",
+      "① 3つの基本：上から順に実行（順次）、条件で分かれる（分岐：もし〜ならば）、同じ処理をくり返す（繰り返し）。これだけで多くのプログラムができている。",
+      "② 変数と配列：変数は値を入れる箱（例 x = 5 は箱xに5を入れる）。配列は箱が並んだもので、番号（添字）で取り出す。多くは0番から数える。",
+      "③ 試験の表記：高認は大学入学共通テストの擬似言語で出る。日本語まじりで読みやすい。例：『もし 点数 >= 60 ならば「合格」を表示する、そうでなければ「不合格」を表示する』。落ち着いて1行ずつ追えば読めます。"
+    ],
+    q:[
+      {q:"プログラムの基本制御「順次・分岐・繰り返し」のうち、条件によって処理を変えるのはどれか。",c:["順次","分岐","繰り返し","変数"],a:1,e:"条件で枝分かれするのが分岐（選択）です。"},
+      {q:"同じ処理を何度も実行する制御はどれか。",c:["順次","分岐","繰り返し","代入"],a:2,e:"同じ処理をくり返すのが繰り返し（反復）です。"},
+      {q:"「x = 5」という代入が表す意味として正しいのはどれか。",c:["xと5が等しいか調べる","箱xに5という値を入れる","xを5回表示する","xを消す"],a:1,e:"プログラムの = は「右の値を左の箱に入れる（代入）」を表します。"},
+      {q:"多くのプログラミング言語で、配列の最初の要素の番号（添字）はいくつか。",c:["0","1","-1","最後"],a:0,e:"多くは0番から数えます（0始まり）。"},
+      {q:"次の処理の結果として表示されるのはどれか。\n点数 = 80\nもし 点数 >= 60 ならば\n　「合格」を表示する\nそうでなければ\n　「不合格」を表示する",c:["合格","不合格","80","何も表示しない"],a:0,e:"80は60以上なので、分岐の条件が成り立ち「合格」が表示されます。"},
+      {q:"次の処理で、最後に表示される合計はいくつか。\n合計 = 0\ni を 1 から 3 まで 1 ずつ増やしながら繰り返す:\n　合計 = 合計 + i\n「合計」を表示する",c:["3","6","9","0"],a:1,e:"1+2+3＝6。繰り返しでiを足していきます。"},
+      {q:"プログラムにおける「変数」を最もよく表すのはどれか。",c:["値を入れておく名前つきの箱","画面の色","インターネットの住所","本文の段落"],a:0,e:"変数は値を入れておく名前つきの箱、とイメージすると分かりやすいです。"},
+      {q:"プログラムを上から順番に実行していく基本の流れを何というか。",c:["順次","分岐","繰り返し","変数"],a:0,e:"書かれた順に実行するのが順次です。"},
+      {q:"問題を解くための手順・やり方のことを何というか。",c:["プロトコル","アルゴリズム","ブラウザ","ピクセル"],a:1,e:"処理の手順をアルゴリズムといいます。"},
+      {q:"「もし〜ならば…」のように、条件によって処理を変える構造はどれか。",c:["順次","繰り返し","分岐","代入"],a:2,e:"条件で枝分かれするのが分岐（選択）です。"},
+      {q:"プログラムで使う記号「>=」の意味として正しいのはどれか。",c:["より小さい","等しくない","かけ算","以上（大きいか等しい）"],a:3,e:"「>=」は『以上』を表します（左が右以上）。"},
+      {q:"次の処理の結果として表示されるのはどれか。\n点数 = 50\nもし 点数 >= 60 ならば\n　「合格」を表示する\nそうでなければ\n　「不合格」を表示する",c:["合格","不合格","50","何も表示しない"],a:1,e:"50は60未満なので「不合格」が表示されます。"},
+      {q:"次の処理で「●」は何回表示されるか。\ni を 1 から 3 まで 1 ずつ増やしながら繰り返す:\n　「●」を表示する",c:["1回","4回","3回","0回"],a:2,e:"1,2,3 と3回繰り返すので3回です。"},
+      {q:"配列 Data = [10, 20, 30] のとき、Data[0] が表す値はどれか。",c:["20","30","0","10"],a:3,e:"多くの言語で配列は0番から数えるため、Data[0]は先頭の10です。"}
+    ],
+    hard:[
+      {q:"次のプログラムを実行すると、表示される値はどれか。",pre:"合計 = 0\ni を 1 から 4 まで 1 ずつ増やしながら繰り返す:\n　合計 = 合計 + i\n「合計」を表示する",c:["4","6","10","16"],a:2,e:"iが1,2,3,4と変わり合計に足していく。1+2+3+4＝10。"},
+      {q:"60点以上を合格とする。次のプログラムで表示される合格数はどれか。",pre:"Tokuten = [40, 75, 60, 90, 55]\n合格数 = 0\ni を 0 から 4 まで 1 ずつ増やしながら繰り返す:\n　もし Tokuten[i] >= 60 ならば\n　　合格数 = 合格数 + 1\n「合格数」を表示する",c:["2","3","4","5"],a:1,e:"75・60・90 の3つが60以上。各要素を順に判定して数えます。"},
+      {q:"次のプログラムを実行すると、表示されるのはどれか。",pre:"点数 = 58\nもし 点数 >= 80 ならば\n　「A」を表示する\nそうでなければ もし 点数 >= 60 ならば\n　「B」を表示する\nそうでなければ\n　「C」を表示する",c:["A","B","C","何も表示されない"],a:2,e:"58は80未満かつ60未満なので、最後の『そうでなければ』に進み「C」。"},
+      {q:"次のプログラムを実行すると、表示される a と b の値はどれか。",pre:"a = 3\nb = 8\nt = a\na = b\nb = t\n「a」と「b」を表示する",c:["a=3, b=8","a=8, b=3","a=8, b=8","a=3, b=3"],a:1,e:"tに一時退避してから入れ替える典型。a=8, b=3 になります。"},
+      {q:"次のプログラムで「★」は何回表示されるか。",pre:"i を 1 から 5 まで 1 ずつ増やしながら繰り返す:\n　「★」を表示する",c:["4回","5回","6回","0回"],a:1,e:"1から5まで1ずつなので 1,2,3,4,5 の5回繰り返します。"}
+    ]
+  }
+];
+
+// ====== 状態（端末に保存。失敗してもメモリ上で動作）======
+let progress = {};
+try{ const s=localStorage.getItem("kounin_joho"); if(s) progress=JSON.parse(s); }catch(e){}
+function save(){ try{ localStorage.setItem("kounin_joho", JSON.stringify(progress)); }catch(e){} }
+
+function estPts(id){
+  const p=progress[id]; if(!p) return 0;
+  if(p.hatt) return Math.round(p.hcor/p.hatt*20); // 本番レベルを優先（本番に近い指標）
+  if(p.att) return Math.round(p.cor/p.att*20);
+  return 0;
+}
+function totalEst(){ return AREAS.reduce((s,a)=>s+estPts(a.id),0); }
+
+const app=document.getElementById("app");
+function esc(s){ return String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+// ====== リセット ======
+let confirmReset=false;
+function askReset(){ confirmReset=true; renderHome(); }
+function cancelReset(){ confirmReset=false; renderHome(); }
+function doReset(){
+  progress={};
+  try{ localStorage.removeItem("kounin_joho"); }catch(e){}
+  confirmReset=false;
+  renderHome();
+}
+
+// ====== ホーム ======
+function renderHome(){
+  const t=totalEst(); const passed=t>=40, safe=t>=50, remain=Math.max(0,40-t);
+  const fillW=Math.min(100,t);
+  const fillColor=safe?"#3FA66A":passed?"#6FBF8C":"#E0A33E";
+  let msg = safe?"安全圏に到達。ここまで来れば自信を持って大丈夫。"
+        : passed?"合格圏に到達。あと少しで安全圏（50点）。"
+        : "合格圏まであと "+remain+" 点。主戦場（大問1〜3）から積み上げよう。";
+  const hasProgress = Object.keys(progress).length>0;
+
+  let cards="";
+  AREAS.forEach((a,i)=>{
+    const p=progress[a.id]||{}; const done=(p.att>0)||(p.hatt>0);
+    cards+=`<button class="area mt" onclick="openArea('${a.id}')">
+      <span class="num serif">${i+1}</span>
+      <span style="flex:1;min-width:0">
+        <span class="meta"><span class="tag">${a.daimon}・${a.points}点</span>
+          <span class="pill ${a.pclass}">${a.priority}</span></span>
+        <h2>${a.title}</h2>
+        <p class="blurb">${a.blurb}</p>
+        ${done?`<p class="progress-line">${p.hatt?`本番レベル 正解 ${p.hcor}/${p.hatt}`:`基礎 正解 ${p.cor}/${p.att}`} ・ 推定 ${estPts(a.id)}点</p>`:""}
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+  });
+
+  app.innerHTML=`
+    <div class="eyebrow">高認・情報 / ゼロから合格</div>
+    <h1>受かればいい。半分取れれば合格。</h1>
+    <p class="sub">完璧は不要。取りやすいところから順に。解説とテストはこの中に入っています。</p>
+
+    <div class="card mt">
+      <div class="meter-top"><span class="meter-cap">合格メーター（推定）</span><span class="meter-cap">100点満点</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 0">
+        <span class="score serif" style="color:${passed?'#2F8A55':'#2A2A2E'}">${t}</span>
+        <span class="sub">点 / 確認テストの正解率から推定</span>
+      </div>
+      <div class="bar">
+        <div class="fill" style="width:${fillW}%;background:${fillColor}"></div>
+        <div class="tick" style="left:40%;background:#2F8A55"></div>
+        <div class="tick" style="left:50%;background:#1F3A5F;opacity:.5"></div>
+      </div>
+      <div class="ticklabels"><span style="left:40%">合格圏 40</span><span style="left:50%">安全圏 50</span></div>
+      <p class="meter-msg" style="color:${passed?'#2F8A55':'#7a5a1f'}">${msg}</p>
+      ${hasProgress?(confirmReset?`
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:13px;color:#b23b1f">記録（推定点）を全部消しますか？</span>
+        <button class="btn" style="background:#D2603A;color:#fff;padding:7px 14px" onclick="doReset()">消す</button>
+        <button class="btn btn-soft" style="padding:7px 14px" onclick="cancelReset()">やめる</button>
+      </div>`:`
+      <button class="back" style="margin:12px 0 0;color:#9a9285;font-size:13px" onclick="askReset()">↺ メーターをリセット</button>`):""}
+    </div>
+
+    ${cards}
+
+    <p class="note">※ 推定点は確認テストの正解率からの目安です（本番レベルを受けた範囲は、そちらの正解率を優先＝本番に近い読み）。最終確認は文科省の公式サンプル問題と情報Ⅰの教材でもしておくと安心です。</p>
+  `;
+  window.scrollTo(0,0);
+}
+
+// ====== 範囲メニュー ======
+function openArea(id){ confirmReset=false; renderAreaMenu(id); }
+function renderAreaMenu(id){
+  const a=AREAS.find(x=>x.id===id);
+  app.innerHTML=`
+    <button class="back" onclick="renderHome()">‹ ホームに戻る</button>
+    <div class="meta"><span class="tag">${a.daimon}・${a.points}点</span>
+      <span class="pill ${a.pclass}">${a.priority}</span></div>
+    <h1 style="font-size:20px">${a.title}</h1>
+    <button class="action mt" onclick="renderLesson('${id}')">
+      <span class="accent" style="background:#3FA66A"></span>
+      <span><h3>① まず教わる</h3><p>この範囲をゼロからやさしく解説（要点3つ）。</p></span>
+    </button>
+    <button class="action mt" onclick="startQuiz('${id}','basic')">
+      <span class="accent" style="background:#E0A33E"></span>
+      <span><h3>② 確認テスト（基礎・4択）</h3><p>用語と1ステップ。まずはここで感触をつかむ。</p></span>
+    </button>
+    <button class="action mt" onclick="startQuiz('${id}','hard')">
+      <span class="accent" style="background:#1F3A5F"></span>
+      <span><h3>③ 本番レベルに挑戦</h3><p>会話文・読み取り・トレースなど、サンプル同等の形式。基礎に慣れてから。</p></span>
+    </button>
+  `;
+  window.scrollTo(0,0);
+}
+
+// ====== 解説 ======
+function renderLesson(id){
+  const a=AREAS.find(x=>x.id===id);
+  const body=a.lesson.map((p,i)=>`<p style="margin:${i===0?'0 0 12px':'0 0 10px'}">${esc(p).replace(/&lt;([a-z0-9/]+)&gt;/g,'<span class="mono">&lt;$1&gt;</span>')}</p>`).join("");
+  app.innerHTML=`
+    <button class="back" onclick="renderAreaMenu('${id}')">‹ 戻る</button>
+    <h1 style="font-size:20px">${a.title}</h1>
+    <div class="card mt">${body}
+      ${a.extra?`<div style="margin-top:14px;border-top:1px dashed #E0D8C9;padding-top:12px">
+        <button class="back" id="extraToggle" style="color:#8a6414;font-weight:700;margin:0" onclick="toggleExtra()">＋ ${a.extra.title}</button>
+        <div id="extra" class="hidden" style="margin-top:10px;font-size:14px">${a.extra.html}</div>
+      </div>`:""}
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-green" onclick="startQuiz('${id}','basic')">確認テストへ →</button>
+        <button class="btn btn-soft" onclick="renderAreaMenu('${id}')">メニュー</button>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+function toggleExtra(){
+  const e=document.getElementById("extra"); const t=document.getElementById("extraToggle");
+  if(!e) return;
+  const open=e.classList.toggle("hidden")===false;
+  if(t) t.textContent=(open?"− ":"＋ ")+t.textContent.slice(2);
+}
+
+// ====== 確認テスト ======
+let quiz=null;
+function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
+function startQuiz(id, level){
+  level = level || 'basic';
+  const a=AREAS.find(x=>x.id===id);
+  const set = (level==='hard' && a.hard && a.hard.length) ? a.hard : a.q;
+  if(level==='hard' && (!a.hard || !a.hard.length)) level='basic';
+  const picks=shuffle(set).slice(0,Math.min(5,set.length));
+  quiz={id, level, qs:picks, i:0, cor:0, picked:null};
+  renderQuiz();
+}
+function renderQuiz(){
+  const a=AREAS.find(x=>x.id===quiz.id);
+  const item=quiz.qs[quiz.i];
+  const labels=["ア","イ","ウ","エ"];
+  let choices="";
+  item.c.forEach((c,idx)=>{
+    let cls="choice";
+    if(quiz.picked!==null){
+      if(idx===item.a) cls+=" correct";
+      else if(idx===quiz.picked) cls+=" wrong";
+      else cls+=" dim";
+    }
+    choices+=`<button class="${cls}" ${quiz.picked!==null?'disabled':''} onclick="choose(${idx})">
+      <span class="lab">${labels[idx]}</span>${esc(c)}</button>`;
+  });
+  let fb="";
+  if(quiz.picked!==null){
+    const ok=quiz.picked===item.a;
+    fb=`<div class="feedback">
+      <p class="fb-head" style="color:${ok?'#2F8A55':'#b23b1f'}">${ok?'正解！':'おしい。正解は '+labels[item.a]}</p>
+      <p style="margin:0">${esc(item.e)}</p>
+      <button class="btn btn-green" style="margin-top:12px" onclick="nextQ()">
+        ${quiz.i+1<quiz.qs.length?'次の問題 →':'結果を見る →'}</button>
+    </div>`;
+  }
+  app.innerHTML=`
+    <button class="back" onclick="renderAreaMenu('${quiz.id}')">‹ やめる</button>
+    <div class="meta"><span class="tag">${a.daimon}</span><span class="pill ${a.pclass}">${a.priority}</span>${quiz.level==='hard'?'<span class="badge-hard">本番レベル</span>':''}</div>
+    <h1 style="font-size:18px">${a.title}</h1>
+    <div class="card mt">
+      <p class="qcount">問 ${quiz.i+1} / ${quiz.qs.length}</p>
+      <p class="qtext">${esc(item.q)}</p>
+      ${item.pre?`<pre class="preblk">${esc(item.pre)}</pre>`:''}
+      ${choices}
+      ${fb}
+    </div>`;
+  window.scrollTo(0,0);
+}
+function choose(idx){
+  if(quiz.picked!==null) return;
+  quiz.picked=idx;
+  if(idx===quiz.qs[quiz.i].a) quiz.cor++;
+  renderQuiz();
+}
+function nextQ(){
+  if(quiz.i+1<quiz.qs.length){ quiz.i++; quiz.picked=null; renderQuiz(); }
+  else finishQuiz();
+}
+function finishQuiz(){
+  const id=quiz.id; const lvl=quiz.level;
+  const prev=progress[id]||{cor:0,att:0,hcor:0,hatt:0};
+  if(lvl==='hard'){
+    progress[id]={...prev, hcor:(prev.hcor||0)+quiz.cor, hatt:(prev.hatt||0)+quiz.qs.length};
+  }else{
+    progress[id]={...prev, cor:(prev.cor||0)+quiz.cor, att:(prev.att||0)+quiz.qs.length};
+  }
+  save();
+  const rate=Math.round(quiz.cor/quiz.qs.length*100);
+  const good=rate>=50;
+  app.innerHTML=`
+    <button class="back" onclick="renderAreaMenu('${id}')">‹ 戻る</button>
+    <div class="card result mt">
+      <div class="meter-cap">${lvl==='hard'?'本番レベル 結果':'確認テスト結果'}</div>
+      <div class="big serif" style="color:${good?'#2F8A55':'#E0A33E'}">${quiz.cor}<small> / ${quiz.qs.length}</small></div>
+      <p class="sub" style="margin-top:8px">${good?(lvl==='hard'?'本番形式でこの正解率なら手応えあり。この調子です。':'この調子。半分取れていれば合格ラインの感覚です。'):(lvl==='hard'?'本番レベルは難しめ。まず基礎と解説に戻って、もう一度挑戦してみよう。':'「まず教わる」に戻って要点3つを確認 → もう一度。焦らなくて大丈夫。')}</p>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn btn-green" onclick="startQuiz('${id}','${lvl}')">もう一度</button>
+        <button class="btn btn-soft" onclick="renderHome()">ホームへ</button>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+renderHome();
+</script>
+</body>
+</html>
